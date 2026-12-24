@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>شكل تجريبي: مين يشوف جلسات الطفل</title>
+<style>
+/* Throwaway mockup. Invented data only, kept in memory. */
+:root{
+  --navy:#0B2D6B; --teal:#00A99D; --teal-d:#00897f; --gold:#D4AF37;
+  --light:#E6EEF6; --page:#f3f6fa; --card:#fff; --line:#dce4ee;
+  --ink:#1d2939; --muted:#5d6b7e; --danger:#b42318; --warn:#b54708; --ok:#027a48;
+  --note:#FFF6DC; /* the drawing layer only, never the app itself */
+}
+*{box-sizing:border-box}
+html{scroll-padding:6rem 0 1rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);line-height:1.6;font-size:1rem;
+  font-family:"Cairo","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+h1,h2,p,ul,dl,dd,dt{margin:0;padding:0}
+ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:42rem;margin-inline:auto;padding-inline:1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+h1:focus,h2:focus{outline:none}
+
+/* ---- The drawing layer: bar, notes, toast ---- */
+.bar{position:sticky;top:0;z-index:20;background:var(--note);border-bottom:2px dashed var(--gold)}
+.bar .wrap{padding-block:.3rem .45rem;padding-inline:.6rem}
+.bar p{font-size:.8125rem;font-weight:600;text-align:center;margin-bottom:.25rem}
+.bar-row{display:flex;gap:.5rem}
+.sides{display:flex;flex:1;min-width:0;border:1px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff}
+.sides button{flex:1;min-width:0;min-height:44px;border:0;background:#fff;font-size:.875rem;font-weight:700;padding:0 .25rem}
+.sides button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.sides button:focus-visible{outline-offset:-5px}
+.sides button[aria-pressed="true"]:focus-visible{outline-color:#fff}
+.net{min-height:44px;padding:0 .7rem;border:1px solid var(--ink);border-radius:10px;background:#fff;font-size:.875rem;font-weight:700;white-space:nowrap}
+.note{background:var(--note);border:2px dashed var(--gold);border-radius:10px;padding:.6rem .75rem;font-size:.9375rem}
+.note button{display:block;width:100%;min-height:44px;margin-top:.5rem;border:1px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;padding:.35rem .75rem}
+.toast{position:fixed;inset-inline:.75rem;bottom:.75rem;z-index:30;max-width:30rem;margin-inline:auto}
+
+/* ---- The app ---- */
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:.75rem;min-height:64px;padding-block:.5rem}
+.top h1{font-size:1.1875rem;line-height:1.4;font-weight:700}
+.top p{font-size:.875rem}
+.nw{white-space:nowrap}
+.top-t{flex:1;min-width:0}
+.top :focus-visible{outline-color:#fff}
+.back{display:flex;align-items:center;gap:.2rem;min-height:44px;padding-inline:.35rem .6rem;margin-inline-start:-.35rem;border-radius:10px;font-weight:600}
+.ro{background:var(--light);color:var(--navy);border-radius:99px;padding:.1rem .65rem;font-size:.8125rem;font-weight:700;white-space:nowrap}
+main.wrap{padding-block:1rem 6rem}
+main > * + *{margin-top:1rem}
+main > h2{font-size:1.0625rem;font-weight:700;color:var(--navy);margin-top:1.5rem}
+main > h2:first-child{margin-top:0}
+main > h2 + *{margin-top:.5rem}
+main > h2 + .sub + *{margin-top:.6rem}
+.sub{color:var(--muted);font-size:.9375rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pad{padding:.9rem 1rem}
+.cards > li + li{margin-top:.6rem}
+.name{font-size:1.0625rem;font-weight:700}
+.facts{display:flex;flex-wrap:wrap;gap:0 1rem;font-size:.9375rem}
+.quiet{color:var(--muted);font-size:.9375rem}
+
+.search label{display:block;font-weight:700;margin-bottom:.35rem}
+.search input{width:100%;min-height:48px;border:1px solid var(--muted);border-radius:12px;background:#fff;padding:0 .9rem;font-size:1rem}
+.search input::placeholder{color:var(--muted);opacity:1}
+#list .sub{margin-bottom:.5rem}
+#list .btn{margin-top:.75rem}
+
+.go{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;color:var(--ink)}
+.go > div{flex:1;min-width:0}
+.go svg{color:var(--teal-d)}
+a.card.go:active,.rows a.go:active{background:var(--light)}
+.rows > li + li{border-top:1px solid var(--line)}
+.rows > li:first-child > .go{border-radius:13px 13px 0 0}
+.rows > li:last-child > .go{border-radius:0 0 13px 13px}
+
+.sum{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem}
+.sum dt{color:var(--muted)}
+.sum dd{font-weight:600}
+
+.sw{display:flex;align-items:center;gap:.6rem;width:100%;min-height:72px;padding:.6rem 1rem;border:0;border-radius:13px;background:none;text-align:start}
+.sw:focus-visible{outline-offset:-4px}
+.who{flex:1;min-width:0}
+.who b,.who span{display:block}
+.who span{color:var(--muted);font-size:.9375rem}
+.state{font-size:.875rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.track{flex:none;width:60px;height:34px;border-radius:17px;background:var(--muted);padding:3px;transition:background-color .18s}
+.thumb{display:block;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .18s}
+.sw[aria-checked="true"] .track{background:var(--teal-d)}
+.sw[aria-checked="true"] .thumb{transform:translateX(-26px)}
+.sw[aria-checked="true"] .state{color:var(--ok)}
+.under{padding:0 1rem .9rem}
+.under > * + *{margin-top:.6rem}
+.had{font-size:.9375rem;margin-top:-.25rem}
+.undo{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;background:var(--light);border-radius:10px;padding:.5rem .75rem}
+.undo p{flex:1 1 11rem;font-size:.9375rem}
+
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:.4rem 1.1rem;border:1px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy);font-weight:700;text-align:center}
+.btn.main{background:var(--navy);color:#fff}
+.btn.small{min-height:44px;font-size:.9375rem;padding-inline:.9rem;white-space:nowrap}
+
+.own{display:flex;align-items:center;gap:.5rem;padding:.35rem 1rem .35rem .75rem}
+.own-name{flex:1;min-width:0;min-height:56px;border:0;background:none;text-align:start;padding:.3rem 0;border-radius:8px}
+.own-name b,.own-name span{display:block}
+.fresh{animation:fresh 2.4s ease-out 1}
+@keyframes fresh{0%,45%{background:var(--light);border-color:var(--teal-d)}100%{background:var(--card);border-color:var(--line)}}
+
+.next{background:var(--light);border-color:var(--light)}
+.next h2{font-size:1rem;color:var(--navy)}
+.next p{margin-top:.2rem}
+.next .big{font-size:1.0625rem;font-weight:600}
+.next .quiet{color:var(--ink)}
+
+.att{font-weight:700}
+.att-ok{color:var(--ok)} .att-no{color:var(--danger)} .att-ex{color:var(--warn)}
+.act{padding:.75rem 1rem}
+.act .facts{margin-top:.15rem}
+.res{display:inline-flex;align-items:center;gap:.35rem;font-weight:700}
+.res-3{color:var(--ok)} .res-2{color:var(--warn)} .res-1{color:var(--danger)} .res-0{color:var(--muted)}
+.txt h2{font-size:.9375rem;color:var(--navy)}
+.txt > div + div{border-top:1px solid var(--line)}
+
+.msg{padding:1.25rem 1rem}
+.msg .big{font-size:1.125rem;font-weight:700}
+.msg p + p{margin-top:.4rem}
+.msg .btn{width:100%;margin-top:.75rem}
+.msg p + .btn{margin-top:1.1rem}
+.off{border-color:var(--warn)}
+
+dialog{border:0;padding:0;color:var(--ink);background:#fff;width:100%;max-width:30rem;margin:auto auto 0;border-radius:18px 18px 0 0}
+dialog::backdrop{background:rgba(11,45,107,.55)}
+.dlg{padding:1.25rem 1rem 1rem}
+.dlg h2{font-size:1.1875rem;line-height:1.5;color:var(--navy)}
+.dlg p{margin-top:.6rem}
+.dlg .btn{width:100%;margin-top:.6rem}
+.dlg div + .btn{margin-top:1.2rem}
+@media (min-width:640px){dialog{margin:auto;border-radius:18px}.dlg{padding:1.5rem}}
+
+@media (prefers-reduced-motion:reduce){
+  .track,.thumb{transition:none}
+  .fresh{animation:none;border-color:var(--teal-d)}
+}
+</style>
+</head>
+<body>
+
+<div class="bar" role="region" aria-label="شريط الشكل التجريبي">
+  <div class="wrap">
+    <p>ده شكل تجريبي، والأسماء كلها متألفة</p>
+    <div class="bar-row">
+      <div class="sides" role="group" aria-label="شوف البرنامج عند مين">
+        <button type="button" id="side-m" data-act="side" data-side="m">إنت (المشرف)</button>
+        <button type="button" id="side-s" data-act="side" data-side="s">الأخصائي التاني</button>
+      </div>
+      <button type="button" id="net" class="net" data-act="net" hidden>اقطع النت</button>
+    </div>
+  </div>
+</div>
+
+<div id="app"></div>
+<noscript><p style="padding:1rem">افتح الملف ده من برنامج النت اللي على موبايلك (زي Chrome أو Safari) علشان يشتغل.</p></noscript>
+
+<div id="toast" class="toast note" hidden></div>
+<div id="live" class="sr" role="status"></div>
+
+<dialog id="dlg" aria-labelledby="dlg-t" aria-describedby="dlg-d"><div class="dlg" id="dlg-in"></div></dialog>
+
+<script>
+'use strict';
+
+/* ===== Invented data ===== */
+const SP = {
+  1:{name:'الأخصائي الأول',  to:'للأخصائي الأول',  centre:'المركز الأول'},
+  2:{name:'الأخصائي التاني', to:'للأخصائي التاني', centre:'المركز الأول'},
+  3:{name:'الأخصائي التالت', to:'للأخصائي التالت', centre:'المركز التاني'}
+};
+const ME = 2; // the specialist whose phone the drawing shows
+const RES = {3:'جيدة', 2:'متوسطة', 1:'ضعيفة', 0:'رفض / لا استجابة'};
+const HELP = {n:'مستقل', v:'تلميح / إيماء', p:'مساعدة جزئية', f:'مساعدة كاملة'}; // same words as the real app
+const ATT = {ok:'حضر', no:'غياب', ex:'اعتذار'};
+
+// a session: id, date, attendance, recorder, activities [name, response, help], texts
+const S = (id, d, att, by, acts, notes, beh, diff, next) => ({id, d, att, by, acts, notes, beh, diff, next});
+const swing = 'المرجيحة المسطحة';
+const KIDS = [
+  {id:1, name:'طفل تجريبي 1', centre:'المركز الأول', sessions:[
+    S(8,'2026-12-22','ok',1,[
+      [swing+' (10 دقايق)',3,'n'],
+      ['مسار حركي: زحف ونط وتوازن',3,'n'],
+      ['الضغط على صلصال جوه كيس مقفول',2,'v'],
+      ['رمي أكياس الحبوب على هدف على بُعد متر',3,'v'],
+      ['لمس الصلصال بصباع واحد',1,'p']],
+      'أول مرة يلمس الصلصال، بعد ما لعب بيه جوه الكيس.',
+      'هادي ومركّز أغلب الجلسة. قام من مكانه مرتين بس.',
+      'مسح إيده على طول بعد الصلصال، وما رضيش يكرر.',
+      'نبدأ بالمرجيحة 10 دقايق، وبعدها الصلصال جوه الكيس، ونفتح الكيس لو هو طلب. ونبعّد الهدف لمتر ونص.'),
+    S(7,'2026-12-15','ok',1,[
+      [swing+' (10 دقايق)',3,'n'],
+      ['رمي أكياس الحبوب على هدف قريب',2,'v'],
+      ['يطلّع اللعب من صندوق الرز',2,'n'],
+      ['لعب بالصلصال',0,'v'],
+      ['مسار حركي: زحف ونط وتوازن',3,'v']],
+      'خلّص المسار مرتين، وطلب يعيده مرة تالتة.',
+      'بيستنى دوره لو نبّهناه قبلها.',
+      'رفض الصلصال خالص، وقال إنه بيلزق.',
+      'نجرّب الصلصال جوه كيس مقفول الأول، ونسيبه يضغط عليه.'),
+    S(6,'2026-12-08','ex',1,[],'الأهل اعتذروا قبلها بيوم، علشان الطفل عنده برد.'),
+    S(5,'2026-12-01','ok',1,[
+      [swing+' (10 دقايق)',3,'n'],
+      ['زق الصندوق التقيل',2,'v'],
+      ['يطلّع اللعب من صندوق الرز',2,'v'],
+      ['رمي أكياس الحبوب على هدف',1,'p']],
+      'كمّل 3 أنشطة ورا بعض من غير ما يسيب المكان.',
+      'أهدى من الجلسات اللي فاتت.',
+      'التصويب لسه صعب عليه، وبيرمي من غير ما يبص على الهدف.',
+      'نقرّب الهدف لمتر واحد، ونبدأ بكيس أتقل.'),
+    S(4,'2026-11-24','ok',1,[
+      [swing+' (5 دقايق)',2,'v'],
+      ['الزحف في النفق القصير',2,'p'],
+      ['لمس الرز بطراف الصوابع',1,'v'],
+      ['المشي على عارضة التوازن',2,'p']],
+      'رجع بعد غياب جلسة، واحتاج وقت أطول في الأول.',
+      'عيّط شوية في أول خمس دقايق، وبعدين اندمج.',
+      'لمس الرز ثواني، وطلب يغسل إيده.',
+      'نزوّد وقت الرز شوية شوية، ونخلي الفوطة جنبه.'),
+    S(3,'2026-11-17','no',1,[],'ما حضرش، ومحدش بلّغنا قبلها.'),
+    S(2,'2026-11-10','ok',1,[
+      [swing+' (5 دقايق)',2,'p'],
+      ['نقل الرز بمعلقة',2,'v'],
+      ['الزحف في النفق',1,'p'],
+      ['زق الصندوق التقيل',1,'p']],
+      'هدي بعد المرجيحة، وقعد على الترابيزة حوالي 5 دقايق.',
+      'محتاج حد يفكّره بالنشاط اللي بعده.',
+      'بيقف قدام النفق وما بيدخلش لوحده.',
+      'نقصّر النفق، ونحط في آخره لعبة بيحبها.'),
+    S(1,'2026-11-03','ok',1,[
+      [swing+' (دقيقتين)',2,'p'],
+      ['مسار حركي: زحف ونط',1,'f'],
+      ['لعب في صندوق الرز',0,'v'],
+      ['رمي أكياس الحبوب على هدف',1,'p']],
+      'أول جلسة. أخد وقت لحد ما دخل الأوضة، وبعدين لف على الأدوات كلها.',
+      'كتير الحركة، وبيسيب النشاط قبل ما يخلص.',
+      'شد إيده أول ما لمس الرز، ورفض يكمّل.',
+      'نبدأ بالمرجيحة، وبعدها نقرّب له الرز بمعلقة، من غير ما يلمسه بإيده.')
+  ]},
+  // the first specialist started with this child, the second one continued
+  {id:2, name:'طفل تجريبي 2', centre:'المركز الأول', sessions:[
+    S(4,'2026-12-21','ok',2,[
+      ['المشي على العارضة وهو شايل كيس خفيف',3,'v'],
+      ['القعاد على الكورة الكبيرة',3,'v'],
+      ['لضم خرز متوسط',2,'v']],
+      'عدّى العارضة بالكيس الخفيف 3 مرات.','هادي وبيستنى دوره.','الخرز المتوسط بياخد منه وقت.',
+      'نكمّل بالخرز المتوسط، ونزوّد وقت الكورة.'),
+    S(3,'2026-12-14','ok',2,[
+      ['المشي على العارضة وهو شايل كيس',2,'v'],
+      ['القعاد على الكورة الكبيرة',2,'v'],
+      ['لضم خرز كبير',3,'n']],
+      'لضم 8 خرزات لوحده.','فرح بشغله ووراه لوالدته.','الكيس بيقع منه في نص العارضة.',
+      'نكرر العارضة بكيس أخف.'),
+    S(2,'2026-12-07','ok',1,[
+      ['المشي على عارضة التوازن',3,'v'],
+      ['القعاد على الكورة الكبيرة',2,'p'],
+      ['لضم خرز',1,'v']],
+      'قعد على الكورة وهي ثابتة دقيقة كاملة.','زهق من الخرز بسرعة.','مسك الخيط صعب عليه.',
+      'نستخدم خيط أتخن وخرز أكبر.'),
+    S(1,'2026-11-30','ok',1,[
+      ['المشي على عارضة التوازن',2,'p'],
+      ['القعاد على الكورة الكبيرة',1,'f'],
+      ['لضم خرز',2,'v']],
+      'بيبص على رجله طول ما هو ماشي على العارضة.','متعاون وبيسمع الكلام.','توازنه بيختل لما يقعد على الكورة.',
+      'نثبّت الكورة في ركن الأوضة.')
+  ]},
+  {id:3, name:'طفل تجريبي 3', centre:'المركز الأول', sessions:[
+    S(3,'2026-12-19','ok',2,[
+      ['تلوين بفرشة',2,'v'],
+      [swing,2,'v'],
+      ['الزحف في النفق القصير',1,'p']],
+      'دخل النفق لحد نصه ورجع.','ضحك على المرجيحة، وطلب يكمّل.','لسه محتاج حد قدامه في آخر النفق.',
+      'نقف له في آخر النفق بلعبة بيحبها.'),
+    S(2,'2026-12-12','ok',2,[
+      [swing,2,'v'],
+      ['لعب قدام النفق',1,'p'],
+      ['تلوين بالصوابع',1,'p']],
+      'قرّب من النفق ورمى فيه الكورة.','بيبص لنا أكتر من المرة اللي فاتت.','بيمسح إيده بعد كل لون.',
+      'نجرّب التلوين بفرشة، وبعدها بصباع واحد.'),
+    S(1,'2026-12-05','ok',2,[
+      ['تلوين بالصوابع',1,'p'],
+      ['الزحف في النفق',0,'v'],
+      [swing,1,'p']],
+      'أول جلسة، وفضل جنب الباب فترة.','قليل الكلام، وبيشاور على اللي عايزه.','رفض النفق خالص.',
+      'نسيب النفق مفتوح ومنوّر، من غير ما نطلب منه يدخل.')
+  ]},
+  {id:4, name:'طفل تجريبي 4', centre:'المركز الأول', sessions:[
+    S(3,'2026-12-13','ok',1,[
+      ['المرجيحة الواطية',2,'v'],
+      ['النط على المرتبة',3,'n'],
+      ['النط على الترامبولين',2,'p']],
+      'نط 10 مرات على المرتبة وهو بيعدّ.','مبسوط، وطلب يعيد النط.','بيتوتر لما المرجيحة تتحرك بسرعة.',
+      'نرفع المرجيحة حاجة بسيطة، ونسيبه هو اللي يوقّفها.'),
+    S(2,'2026-12-06','ok',1,[
+      ['المرجيحة الواطية',2,'p'],
+      ['زق الصندوق التقيل',2,'v'],
+      ['النط على الترامبولين',1,'p']],
+      'قعد على المرجيحة 3 دقايق ورجله على الأرض.','بيطلب يقف لما يتعب، بدل ما يعيّط.','لسه بيخاف من النط.',
+      'ننط على المرتبة الأول، وبعدها الترامبولين.'),
+    S(1,'2026-11-29','ok',1,[
+      ['النط على الترامبولين',1,'p'],
+      ['زق الصندوق التقيل',2,'v'],
+      ['المرجيحة المسطحة وهو قاعد',1,'f']],
+      'بيحب الزق والشد أكتر من المرجيحة.','بيمسك في إيد الأخصائي طول الوقت.','بيخاف لما رجله تسيب الأرض.',
+      'نخلي المرجيحة واطية، ورجله لامسة الأرض.')
+  ]},
+  {id:5, name:'طفل تجريبي 5', centre:'المركز التاني', sessions:[
+    S(2,'2026-11-14','ok',3,[
+      ['يسمع صوت هادي من بعيد',1,'v'],
+      ['لعب بالصلصال',2,'v'],
+      ['رص المكعبات',2,'n']],
+      'الأوضة الهادية فرقت معاه.','قعد على الترابيزة 10 دقايق.','لسه بيقوم أول ما الصوت يشتغل.',
+      'نخليه هو اللي يشغّل الصوت ويوقّفه.'),
+    S(1,'2026-11-07','ok',3,[
+      ['يسمع صوت هادي بالسماعة',0,'v'],
+      ['لعب بالصلصال',1,'p'],
+      ['رص المكعبات',2,'v']],
+      'أول جلسة، وكان متوتر من صوت الأوضة اللي جنبنا.','بيحط إيده على ودنه.','أي صوت عالي بيوقّفه عن اللعب.',
+      'نختار أوضة أهدى، ونبدأ بالمكعبات.')
+  ]}
+];
+
+/* ===== The one shared state ===== */
+const access = new Set();              // "child-specialist"
+let online = true;
+let query = '';
+const last = {m:'#/m', s:'#/s'};       // last screen on each side
+const scrolls = {};
+const ui = {undo:null, ask:null, fresh:null, toShared:false, viaBar:false};
+
+/* ===== Helpers ===== */
+const $ = id => document.getElementById(id);
+const app = $('app'), dlg = $('dlg'), toast = $('toast');
+const key = (c, s) => c + '-' + s;
+const kid = id => KIDS.find(k => k.id === +id);
+const by = (k, s) => k.sessions.filter(x => x.by === +s);          // what this specialist recorded
+const others = (k, s) => k.sessions.length - by(k, s).length;      // what they would newly see
+const allowed = k => Object.keys(SP).filter(s => access.has(key(k.id, s))).length;
+const shared = () => KIDS.filter(k => access.has(key(k.id, ME)));
+const lastNext = k => k.sessions.find(s => s.next);
+
+function avg(s){
+  if (!s.acts.length) return null;
+  return Math.round(s.acts.reduce((t, a) => t + a[1], 0) / s.acts.length / 3 * 100);
+}
+function count(n, one, two, few){ return n === 1 ? one : n === 2 ? two : n + ' ' + few; } // invented data stays under 11
+const nSessions = n => count(n, 'جلسة واحدة', 'جلستين', 'جلسات');
+const nKids = n => count(n, 'طفل واحد', 'طفلين', 'أطفال');
+
+const DAYS = ['الحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+const MONTHS = {11:'نوفمبر', 12:'ديسمبر'};
+function date(d){ const [y, m, a] = d.split('-').map(Number); return a + ' ' + MONTHS[m] + ' ' + y; }
+function dayDate(d){ const [y, m, a] = d.split('-').map(Number); return DAYS[new Date(y, m - 1, a).getDay()] + ' ' + date(d); }
+
+const bdi = t => '<bdi>' + t + '</bdi>';
+const pct = n => '<bdi dir="ltr">' + n + '%</bdi>';
+const svg = (inner, size) => '<svg width="' + size + '" height="' + size + '" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+const ICON = {
+  open: svg('<path d="M12.5 4.5 7 10l5.5 5.5"/>', 20),
+  back: svg('<path d="M7.5 4.5 13 10l-5.5 5.5"/>', 20),
+  3: svg('<path d="m4 10.5 4 4 8-9"/>', 18),
+  2: svg('<circle cx="10" cy="10" r="6.5"/>', 18),
+  1: svg('<path d="m5 5 10 10M15 5 5 15"/>', 18),
+  0: svg('<circle cx="10" cy="10" r="7"/><path d="m5 5 10 10"/>', 18)
+};
+const note = html => '<div class="note"><b>للتجربة:</b> ' + html + '</div>';
+
+/* ===== Pieces both sides use ===== */
+function header(o){
+  return '<header class="top"><div class="wrap">' +
+    (o.back ? '<a class="back" href="' + o.back + '" data-act="back">' + ICON.back + 'رجوع</a>' : '') +
+    '<div class="top-t"><h1 tabindex="-1">' + o.title + '</h1>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div>' +
+    (o.ro ? '<span class="ro">قراية بس</span>' : '') + '</div></header>';
+}
+const att = s => '<span class="att att-' + s.att + '">' + ATT[s.att] + '</span>';
+const totals = list => '<span>' + nSessions(list.length) + '</span><span>آخر جلسة ' + date(list[0].d) + '</span>';
+
+function sessionRows(k, base){
+  return '<ul class="card rows">' + k.sessions.map(s => {
+    const a = avg(s);
+    return '<li><a class="go" href="' + base + '/session/' + s.id + '"><div>' +
+      '<p class="name">' + dayDate(s.d) + '</p>' +
+      '<p class="facts">' + att(s) + (a === null ? '' : '<span>متوسط الاستجابة ' + pct(a) + '</span>') + '</p>' +
+      '<p class="quiet">سجّلها ' + SP[s.by].name + '</p></div>' + ICON.open + '</a></li>';
+  }).join('') + '</ul>';
+}
+
+function sessionPage(k, s, back, ro){
+  const a = avg(s);
+  const block = (t, v) => v ? '<div class="pad"><h2>' + t + '</h2><p>' + v + '</p></div>' : '';
+  return header({title:'جلسة ' + dayDate(s.d).replace(' ', ' <span class="nw">') + '</span>', sub:k.name, back, ro}) +
+    '<main class="wrap">' +
+    '<dl class="card pad sum"><dt>الحضور</dt><dd>' + att(s) + '</dd>' +
+      (a === null ? '' : '<dt>متوسط الاستجابة</dt><dd>' + pct(a) + '</dd>') +
+      '<dt>اللي سجّلها</dt><dd>' + SP[s.by].name + '</dd></dl>' +
+    (s.acts.length
+      ? '<h2>الأنشطة</h2><ul class="card rows">' + s.acts.map(([n, r, h]) =>
+          '<li class="act"><p class="name">' + n + '</p><p class="facts"><span class="res res-' + r + '">' + ICON[r] + RES[r] + '</span><span>' + HELP[h] + '</span></p></li>').join('') + '</ul>'
+      : '<p class="sub">الطفل ما حضرش، فمفيش أنشطة ولا متوسط.</p>') +
+    '<div class="card txt">' + block('ملاحظات', s.notes) + block('السلوك', s.beh) + block('الصعوبات', s.diff) + block('المطلوب في الجلسة الجاية', s.next) + '</div>' +
+    '</main>';
+}
+
+/* ===== Supervisor side ===== */
+const plain = t => t.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+const howMany = n => n === 0 ? 'ما سمحتش لحد يشوف جلساته'
+  : n === 1 ? 'سمحت لأخصائي واحد يشوف جلساته'
+  : n === 2 ? 'سمحت لاتنين أخصائيين يشوفوا جلساته'
+  : 'سمحت لـ ' + n + ' أخصائيين يشوفوا جلساته';
+
+function kidList(){
+  const q = plain(query);
+  const list = KIDS.filter(k => plain(k.name).includes(q));
+  if (!list.length) return '<div class="card pad"><p class="name">مفيش طفل بالاسم ده</p><p>جرّب تكتب جزء أصغر من الاسم.</p>' +
+    '<button type="button" class="btn" data-act="clear">امسح البحث</button></div>';
+  return '<p class="sub">' + (q ? 'لقينا ' + nKids(list.length) : nKids(list.length) + '، مترتبين بآخر جلسة') + '</p>' +
+    '<ul class="cards">' + list.map(k =>
+      '<li><a class="card go" href="#/m/child/' + k.id + '"><div><p class="name">' + k.name + '</p>' +
+      '<p class="quiet">' + bdi(k.centre) + '</p>' +
+      '<p class="facts">' + totals(k.sessions) + '</p>' +
+      '<p class="quiet">' + howMany(allowed(k)) + '</p></div>' + ICON.open + '</a></li>').join('') + '</ul>';
+}
+
+function supHome(){
+  return header({title:'الأطفال', sub:bdi('المركز الأول') + ' و' + bdi('المركز التاني')}) + '<main class="wrap">' +
+    (access.size ? '' : note('افتح «طفل تجريبي 1»، وشغّل الزرار اللي قدام الأخصائي التاني.')) +
+    '<div class="search"><label for="q">دوّر على طفل</label><input id="q" type="search" autocomplete="off" placeholder="اكتب جزء من الاسم" value="' + query.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"></div>' +
+    '<div id="list">' + kidList() + '</div></main>';
+}
+
+function supChild(k){
+  const tally = t => k.sessions.filter(s => s.att === t).length;
+  const parts = ['ok','no','ex'].filter(tally).map(t => ATT[t] + ' ' + tally(t));
+  return header({title:k.name, sub:bdi(k.centre), back:'#/m'}) + '<main class="wrap">' +
+    '<dl class="card pad sum"><dt>عدد الجلسات</dt><dd>' + k.sessions.length + (parts.length > 1 ? ' (' + parts.join('، ') + ')' : '') + '</dd>' +
+      '<dt>آخر جلسة</dt><dd>' + dayDate(k.sessions[0].d) + '</dd></dl>' +
+    '<h2>مين يشوف جلسات الطفل ده؟</h2>' +
+    '<p class="sub">اللي تشغّل له الزرار يشوف كل الجلسات، القديم والجديد. قراية بس.</p>' +
+    '<ul class="card rows">' + Object.keys(SP).map(s => switchRow(k, +s)).join('') + '</ul>' +
+    '<h2>الجلسات</h2>' + sessionRows(k, '#/m/child/' + k.id) + '</main>';
+}
+
+function switchRow(k, s){
+  const on = access.has(key(k.id, s)), id = 'sw-' + key(k.id, s), own = by(k, s).length;
+  let under = '';
+  if (own) under += '<p class="had" id="' + id + '-h">سجّل ' + nSessions(own) + (own === 2 ? '، وهمّا عنده على جهازه. ' : '، وهي عنده على جهازه. ') +
+    (on ? 'وشايف كمان اللي زمايله يسجّلوه.' : 'لو شغّلت الزرار، يشوف كمان اللي زمايله سجّلوه.') + '</p>';
+  if (on) under += s === ME
+    ? note('شوف اللي ظهر على جهازه. <button type="button" data-act="see-on">افتح شاشة ' + SP[s].name + '</button>')
+    : note('الشكل ده فيه شاشة الأخصائي التاني بس، فالنتيجة مش هتبان هنا.');
+  else if (ui.undo === key(k.id, s)) under +=
+    '<div class="undo"><p>' + offText(k, s) + '</p>' +
+    '<button type="button" class="btn small" data-act="undo" data-c="' + k.id + '" data-s="' + s + '">رجّعها تاني</button></div>' +
+    (s === ME ? note('شوف اللي حصل على جهازه. <button type="button" data-act="see-off">افتح شاشة ' + SP[s].name + '</button>') : '');
+  return '<li><button type="button" class="sw" role="switch" id="' + id + '" aria-checked="' + on + '" aria-labelledby="' + id + '-n"' + (own ? ' aria-describedby="' + id + '-h"' : '') + ' data-act="switch" data-c="' + k.id + '" data-s="' + s + '">' +
+    '<span class="who" id="' + id + '-n"><b>' + SP[s].name + '</b><span>' + bdi(SP[s].centre) + '</span></span>' +
+    '<span class="state">' + (on ? 'شغّال' : 'مقفول') + '</span>' +
+    '<span class="track"><span class="thumb"></span></span></button>' +
+    (under ? '<div class="under">' + under + '</div>' : '') + '</li>';
+}
+const offText = (k, s) => by(k, s).length
+  ? 'خلاص، ' + SP[s].name + ' مش هيشوف اللي زمايله سجّلوه. جلساته هو لسه على جهازه.'
+  : 'خلاص، ' + SP[s].name + ' مبقاش شايف جلسات الطفل ده.';
+
+/* ===== Specialist side ===== */
+function specHome(){
+  const mine = KIDS.filter(k => by(k, ME).length), list = shared();
+  let more = '';
+  if (!online) more = '<div class="card pad off"><p class="name">مفيش نت دلوقتي</p><p>شغلك على أطفالك ماشي عادي. ولو المشرف سمحلك بأطفال تانيين، هيظهروا لما النت يرجع.</p></div>';
+  else if (list.length) more = '<h2 id="shared-h" tabindex="-1">أطفال المشرف سمحلك تشوفهم</h2><ul class="cards">' + list.map(k =>
+      '<li><a class="card go' + (ui.fresh === k.id ? ' fresh' : '') + '" href="#/s/child/' + k.id + '"><div><p class="name">' + k.name + '</p>' +
+      '<p class="quiet">' + bdi(k.centre) + '</p>' +
+      '<p class="facts">' + totals(k.sessions) + '</p>' +
+      (by(k, ME).length && others(k, ME) ? '<p class="quiet">جلساتك وجلسات زمايلك</p>' : '') + '</div>' +
+      '<span class="ro">قراية بس</span>' + ICON.open + '</a></li>').join('') + '</ul>';
+  else more = note('مفيش طفل مسموح للأخصائي التاني دلوقتي، فالقايمة التانية مش ظاهرة. دوس «إنت (المشرف)» فوق، واسمح له بطفل.');
+  return header({title:'تسجيل الجلسات', sub:SP[ME].name + '، ' + bdi(SP[ME].centre)}) + '<main class="wrap">' +
+    '<h2>أطفالي</h2><ul class="cards">' + mine.map(k =>
+      '<li class="card own"><button type="button" class="own-name" data-act="outside"><b class="name">' + k.name + '</b><span class="facts">' + totals(by(k, ME)) + '</span></button>' +
+      '<button type="button" class="btn main small" data-act="outside" aria-label="＋ جلسة، ' + k.name + '">＋ جلسة</button></li>').join('') + '</ul>' +
+    more + '</main>';
+}
+
+function specChild(k){
+  const n = lastNext(k);
+  return header({title:k.name, sub:bdi(k.centre), back:'#/s', ro:true}) + '<main class="wrap">' +
+    '<section class="card pad next"><h2>المطلوب في الجلسة الجاية</h2><p class="big">' + n.next + '</p>' +
+      '<p class="quiet">من جلسة ' + dayDate(n.d) + '</p></section>' +
+    '<p class="sub">' + (by(k, ME).length
+      ? 'الطفل ده على جهازك. علشان تسجّل له جلسة، ارجع لأطفالك ودوس «＋ جلسة».'
+      : 'عايز تسجّل جلسة للطفل ده؟ لازم خطته تبقى على جهازك الأول. اطلبها من المشرف.') + '</p>' +
+    '<h2>الجلسات</h2><p class="sub">' + nSessions(k.sessions.length) + '، الأحدث الأول</p>' + sessionRows(k, '#/s/child/' + k.id) + '</main>';
+}
+
+const stopped = k => header({title:'الجلسات دي اتقفلت', back:'#/s'}) +
+  '<main class="wrap"><div class="card msg">' + (by(k, ME).length
+    ? '<p class="big">المشرف وقّف إنك تشوف اللي زمايلك سجّلوه للطفل ده.</p><p>جلساتك إنت لسه زي ما هي على جهازك.</p>'
+    : '<p class="big">المشرف وقّف إنك تشوف جلسات الطفل ده.</p><p>لو محتاج تكمّل معاه، كلّم المشرف.</p>') +
+  '<a class="btn main" href="#/s" data-act="back">ارجع لأطفالك</a></div></main>';
+
+const noNet = () => header({title:'مفيش نت دلوقتي', back:'#/s'}) +
+  '<main class="wrap"><div class="card msg off"><p class="big">جلسات الطفل ده محتاجة نت علشان تفتح.</p>' +
+  '<p>لما النت يرجع، دوس «جرّب تاني». شغلك على أطفالك ماشي عادي من غير نت.</p>' +
+  '<button type="button" class="btn main" data-act="retry">جرّب تاني</button>' +
+  '<a class="btn" href="#/s" data-act="back">ارجع لأطفالك</a></div></main>';
+
+/* ===== Moving between screens ===== */
+function parse(h){
+  const m = /^#\/([ms])(?:\/child\/(\d+)(?:\/session\/(\d+))?)?$/.exec(h);
+  if (!m) return null;
+  const r = {side:m[1], k:null, s:null};
+  if (m[2]) { r.k = kid(m[2]); if (!r.k) return null; }
+  if (m[3]) { r.s = r.k.sessions.find(s => s.id === +m[3]); if (!r.s) return null; }
+  return r;
+}
+
+function render(){
+  const r = parse(location.hash);
+  if (!r) return;
+  $('side-m').setAttribute('aria-pressed', r.side === 'm');
+  $('side-s').setAttribute('aria-pressed', r.side === 's');
+  $('net').hidden = r.side !== 's';
+  $('net').textContent = online ? 'اقطع النت' : 'رجّع النت';
+  if (r.side === 'm') app.innerHTML = r.s ? sessionPage(r.k, r.s, '#/m/child/' + r.k.id, false) : r.k ? supChild(r.k) : supHome();
+  else if (!r.k) app.innerHTML = specHome();
+  else if (!online) app.innerHTML = noNet();
+  else if (!access.has(key(r.k.id, ME))) app.innerHTML = stopped(r.k);
+  else app.innerHTML = r.s ? sessionPage(r.k, r.s, '#/s/child/' + r.k.id, true) : specChild(r.k);
+}
+
+let current = '';
+function onRoute(){
+  const h = location.hash, r = parse(h);
+  if (!r) { location.replace('#/m'); return; }
+  closeAsk(false, true);
+  if (current) scrolls[current] = window.scrollY;
+  const st = history.state, returning = !!(st && st.seen);
+  if (!returning) try { history.replaceState({seen:true, prev:current}, ''); } catch (e) {}
+  if (h !== current) { ui.undo = null; hideToast(); }
+  current = h; last[r.side] = h;
+  render();
+  window.scrollTo(0, returning || ui.viaBar ? scrolls[h] || 0 : 0);
+  const sharedH = ui.toShared && $('shared-h');
+  if (sharedH) { sharedH.focus({preventScroll:true}); (app.querySelector('.fresh') || sharedH).scrollIntoView({block:'nearest'}); }
+  else if (!ui.viaBar) app.querySelector('h1').focus({preventScroll:true});
+  if (r.side === 's' && !r.k) ui.fresh = null;
+  ui.toShared = ui.viaBar = false;
+}
+function goTo(h){ if (location.hash === h) onRoute(); else location.hash = h; }
+
+/* ===== Messages ===== */
+let toastTimer;
+function showToast(html){
+  clearTimeout(toastTimer);
+  toast.innerHTML = '<b>للتجربة:</b> ' + html; toast.hidden = false;
+  say(toast.textContent);
+  toastTimer = setTimeout(hideToast, 7000);
+}
+function hideToast(){ clearTimeout(toastTimer); toast.hidden = true; }
+function say(t){ $('live').textContent = ''; setTimeout(() => { $('live').textContent = t; }, 50); }
+
+/* ===== The one confirmation ===== */
+function askText(k, s){
+  const own = by(k, s).length, fresh = others(k, s);
+  if (!own) return '<p>هيشوف كل اللي اتسجّل لحد دلوقتي: <b>' + nSessions(fresh) + '</b>. وأي جلسة جديدة هتظهر له كمان.</p>';
+  if (fresh) return '<p>هيشوف كمان اللي زمايله سجّلوه لحد دلوقتي: <b>' + nSessions(fresh) + '</b>. وأي جلسة جديدة يسجّلوها هتظهر له.</p>';
+  return '<p>مفيش حاجة جديدة هيشوفها النهارده، لأنه هو اللي سجّل الجلسات كلها. لكن أي جلسة يسجّلها حد من زمايله بعد كده هتظهر له.</p>';
+}
+function ask(c, s){
+  const k = kid(c);
+  ui.ask = {c:+c, s:+s};
+  $('dlg-in').innerHTML = '<h2 id="dlg-t" tabindex="-1">تسمح ' + SP[s].to + ' يشوف ' + (by(k, s).length ? 'اللي زمايله يسجّلوه لـ ' : 'جلسات ') + '<span class="nw">«' + k.name + '»؟</span></h2>' +
+    '<div id="dlg-d">' + askText(k, s) + '<p>قراية بس، مش هيقدر يغيّر ولا يمسح حاجة.</p></div>' +
+    '<button type="button" class="btn main" data-act="yes">أيوه، اسمحله</button>' +
+    '<button type="button" class="btn" data-act="no">لأ، مش دلوقتي</button>';
+  dlg.showModal();
+  $('dlg-t').focus();
+}
+function closeAsk(yes, moving){
+  const a = ui.ask; ui.ask = null;
+  if (dlg.open) dlg.close();
+  if (!a) return;
+  if (yes) {
+    access.add(key(a.c, a.s)); ui.undo = null;
+    if (a.s === ME) ui.fresh = a.c;
+    render(); say('تمام، سمحت ' + SP[a.s].to);
+  }
+  if (!moving) refocus(a.c, a.s);
+}
+function refocus(c, s){ const el = $('sw-' + key(c, s)); if (el) el.focus(); }
+
+dlg.addEventListener('cancel', e => { e.preventDefault(); closeAsk(false); });
+dlg.addEventListener('close', () => { if (ui.ask && !dlg.open) closeAsk(false); });
+dlg.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const b = [...dlg.querySelectorAll('button')], first = b[0], end = b[b.length - 1], at = document.activeElement;
+  if (e.shiftKey && (at === first || !b.includes(at))) { e.preventDefault(); end.focus(); }
+  else if (!e.shiftKey && (at === end || !b.includes(at))) { e.preventDefault(); first.focus(); }
+});
+
+/* ===== Taps ===== */
+const DO = {
+  side(d){ ui.viaBar = true; goTo(last[d.side] === location.hash ? '#/' + d.side : last[d.side]); },
+  net(){ online = !online; hideToast(); render(); say(online ? 'النت رجع' : 'النت اتقطع'); },
+  back(d, el, e){
+    e.preventDefault();
+    const to = el.getAttribute('href'), st = history.state;
+    if (st && st.prev === to) history.back(); else goTo(to);
+  },
+  clear(){ query = ''; $('q').value = ''; $('list').innerHTML = kidList(); $('q').focus(); },
+  switch(d){
+    if (!access.has(key(d.c, d.s))) { ask(d.c, d.s); return; }
+    access.delete(key(d.c, d.s)); ui.undo = key(d.c, d.s); ui.fresh = null;
+    render(); refocus(d.c, d.s); say(offText(kid(d.c), d.s));
+  },
+  undo(d){
+    access.add(key(d.c, d.s)); ui.undo = null;
+    if (+d.s === ME) ui.fresh = +d.c;
+    render(); refocus(d.c, d.s); say('تمام، سمحت تاني ' + SP[d.s].to);
+  },
+  yes(){ closeAsk(true); },
+  no(){ closeAsk(false); },
+  'see-on'(){ ui.toShared = true; goTo('#/s'); },
+  'see-off'(){ goTo(last.s); },
+  retry(){ if (online) render(); else showToast('لسه مفيش نت. دوس «رجّع النت» فوق علشان تكمّل.'); },
+  outside(){ showToast('الجزء ده زي ما هو في البرنامج، ومش مرسوم هنا.'); }
+};
+document.addEventListener('click', e => {
+  if (e.target === dlg) { closeAsk(false); return; }
+  const el = e.target.closest('[data-act]');
+  if (el) DO[el.dataset.act](el.dataset, el, e);
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
+  query = e.target.value; $('list').innerHTML = kidList();
+});
+
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.addEventListener('hashchange', onRoute);
+location.replace('#/m'); // nothing is kept, so every load starts from the children list
+onRoute();
+</script>
+</body>
+</html>
